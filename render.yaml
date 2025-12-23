@@ -1,0 +1,31 @@
+services:
+  # Backend API
+  - type: web
+    name: flatmate-finder-backend
+    env: python
+    region: singapore
+    buildCommand: cd backend && pip install -r requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false # User must provide this in Render Dashboard (Neon URL)
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: "*" # Allow all origins for simplicity, user can restrict later
+      - key: PYTHON_VERSION
+        value: 3.9.18
+
+  # Frontend App
+  - type: static
+    name: flatmate-finder-frontend
+    env: node
+    region: singapore
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: flatmate-finder-backend
+          property: url
